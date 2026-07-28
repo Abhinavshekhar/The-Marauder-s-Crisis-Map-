@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marauder's Crisis Map | VIT Chennai Emergency Command Center</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#home" aria-label="Go to home">🪄 Marauder's Crisis Map</a>
+    <nav class="nav-links" aria-label="Primary navigation">
+      <a href="#student">Student Portal</a>
+      <a href="#warden">Warden</a>
+      <a href="#security">Security</a>
+      <a href="#admin">Admin</a>
+      <a href="#map">Live Map</a>
+    </nav>
+  </header>
+
+  <main id="home">
+    <section class="hero section-pad">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">✨ VIT Chennai Emergency Command Center</div>
+          <h1>A magical command map for real-time VIT Chennai crisis response.</h1>
+          <p>
+            A transformer fails near Men's Hostel Block D2 during heavy rain, E Block begins flooding,
+            and a student collapses near Anna Auditorium. This platform replaces scattered calls and
+            WhatsApp messages with one live command center.
+          </p>
+          <div class="hero-actions">
+            <a href="#student" class="button primary">Send Patron Alert</a>
+            <a href="#map" class="button secondary">Open enchanted map</a>
+          </div>
+        </div>
+        <aside class="command-card" aria-label="Enchanted campus snapshot">
+          <div class="pulse-header"><span class="live-dot"></span> Enchanted campus snapshot</div>
+          <div class="metric-row">
+            <div><strong id="active-count">4</strong><span>Active incidents</span></div>
+            <div><strong>2</strong><span>Critical alerts</span></div>
+            <div><strong>03:12</strong><span>Average response</span></div>
+          </div>
+          <div class="alert-strip">🔥 Fire in D2 triggered Security, Hostel Warden, Electrical Team, and Administration notifications.</div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="story-panel" id="overview">
+      <p class="section-kicker">The Crisis Tale</p>
+      <h2>When campus chaos strikes, the map reveals every incident, route, and responder.</h2>
+      <p>
+        Students, wardens, security personnel, maintenance staff, and administrators can report,
+        classify, dispatch, monitor, resolve, and archive incidents from a shared operating picture.
+      </p>
+    </section>
+
+    <section id="student" class="section-pad two-column">
+      <div>
+        <p class="section-kicker">Student Portal</p>
+        <h2>Report emergencies with location, media, GPS, and live status tracking.</h2>
+        <div class="form-card">
+          <label for="category">Emergency category</label>
+          <select id="category">
+            <option value="Fire">🔥 Fire</option>
+            <option value="Power Failure">⚡ Power Failure</option>
+            <option value="Water Leakage/Flooding">💧 Water Leakage/Flooding</option>
+            <option value="Medical Emergency">🏥 Medical Emergency</option>
+            <option value="Security Threat">🚨 Security Threat</option>
+            <option value="Heavy Rain/Flood">🌧 Heavy Rain/Flood</option>
+            <option value="Fallen Tree">🌳 Fallen Tree</option>
+            <option value="Internet Outage">🌐 Internet Outage</option>
+            <option value="Transport Issue">🚍 Transport Issue</option>
+            <option value="Building Damage">🏢 Building Damage</option>
+          </select>
+
+          <label for="location">Campus location</label>
+          <select id="location">
+            <optgroup label="Academic Area">
+              <option>Academic Block 1</option><option>Academic Block 2</option><option>Academic Block 3</option><option>Central Library</option><option>Anna Auditorium</option><option>Convention Centre</option><option>Labs</option>
+            </optgroup>
+            <optgroup label="Hostel Area">
+              <option>Men's Hostel Block A</option><option>Men's Hostel Block B</option><option>Men's Hostel Block C</option><option>Men's Hostel Block D1</option><option selected>Men's Hostel Block D2</option><option>Men's Hostel Block E</option><option>Girls' Hostel</option>
+            </optgroup>
+            <optgroup label="Student Facilities">
+              <option>Food Court</option><option>Cafeteria</option><option>Gym</option><option>Sports Complex</option><option>Cricket Ground</option><option>Basketball Court</option><option>Parking Area</option><option>Bus Bay</option><option>Main Gate</option>
+            </optgroup>
+          </select>
+
+          <label for="description">Description</label>
+          <textarea id="description" placeholder="Describe smoke, flooding depth, injuries, blocked routes, or visible hazards..."></textarea>
+
+          <div class="upload-row">
+            <button type="button" id="upload-demo">Upload photos/videos</button>
+            <button type="button" id="gps-demo">Share live GPS</button>
+          </div>
+          <button type="button" id="report-demo" class="submit-button">Preview AI classification</button>
+          <p id="form-feedback" class="feedback">Ready to classify a new campus report.</p>
+        </div>
+      </div>
+      <aside class="ai-card">
+        <div class="spark">✨</div>
+        <h3>Gemini AI triage preview</h3>
+        <div id="score" class="score critical">98<span>/100</span></div>
+        <p><strong id="priority">Critical</strong> priority based on incident type, number of reports, time, nearby crowd density, and campus zone.</p>
+        <label for="reports">Matching reports detected</label>
+        <input id="reports" type="range" min="1" max="30" value="12" />
+        <small id="report-copy">12 matching student reports detected · Duplicate reports are merged into one incident thread.</small>
+      </aside>
+    </section>
+
+    <section id="map" class="section-pad map-section">
+      <div class="section-heading">
+        <p class="section-kicker">Enchanted Campus Map</p>
+        <h2>A parchment-style command map with glowing pins, safe passages, and responder charms.</h2>
+      </div>
+      <div class="map-controls" aria-label="Map filters">
+        <button type="button" data-filter="All" class="active">All signals</button>
+        <button type="button" data-filter="Critical">Critical</button>
+        <button type="button" data-filter="High">High</button>
+        <button type="button" data-filter="Medium">Medium</button>
+        <button type="button" id="safe-route-button">Reveal safest passage</button>
+      </div>
+      <div class="map-shell">
+        <div class="campus-map" id="campus-map" aria-label="VIT Chennai emergency map">
+          <div class="zone academic-zone">Academic Blocks, Library, Anna Auditorium</div>
+          <div class="zone hostel-zone">Hostel Blocks A–E</div>
+          <div class="zone facility-zone">Food Court, Sports, Parking, Bus Bay</div>
+          <div class="road road-safe">Academic Spine · safe</div>
+          <div class="road road-warning">Hostel Road · restricted</div>
+          <div class="road road-danger">D2 Service Lane · blocked</div>
+          <div class="route-line visible" id="route-line">Safe passage: Avoid D2 Service Lane. Move students through Hostel Road northbound to Sports Complex Assembly B.</div>
+          <div class="assembly a1">✅ Assembly A</div>
+          <div class="assembly a2">✅ Assembly B</div>
+          <button type="button" class="pin incident-pin critical selected" data-id="VIT-0428" style="left:25%;top:68%" aria-label="Fire alarm near Men's Hostel Block D2, Critical">🔥</button>
+          <button type="button" class="pin incident-pin high" data-id="VIT-0429" style="left:42%;top:73%" aria-label="Water entering E Block ground floor, High">💧</button>
+          <button type="button" class="pin incident-pin critical" data-id="VIT-0430" style="left:59%;top:34%" aria-label="Student collapsed near Anna Auditorium, Critical">🏥</button>
+          <button type="button" class="pin incident-pin medium" data-id="VIT-0431" style="left:31%;top:64%" aria-label="Power outage affecting hostel corridor, Medium">⚡</button>
+          <button type="button" class="pin team-pin" style="left:78%;top:77%" title="Security Team Alpha · Main Gate · Available">🚓</button>
+          <button type="button" class="pin team-pin" style="left:37%;top:68%" title="Maintenance Unit 2 · Hostel Road · En route">🛠</button>
+          <button type="button" class="pin team-pin" style="left:61%;top:37%" title="Medical Response · Anna Auditorium · On scene">🚑</button>
+        </div>
+        <aside class="map-detail" id="map-detail">
+          <h3>🔥 Fire alarm near Men's Hostel Block D2</h3>
+          <p><strong>Location:</strong> Men's Hostel Block D2</p>
+          <p><strong>Priority:</strong> <span class="critical">Critical</span></p>
+          <p><strong>Status:</strong> Team Assigned</p>
+          <p><strong>Assigned:</strong> Security + Warden · ETA 02 min</p>
+          <p><strong>AI route:</strong> Avoid D2 Service Lane. Move students through Hostel Road northbound to Sports Complex Assembly B.</p>
+        </aside>
+      </div>
+      <div class="legend">
+        <span>📍 Student reports</span><span>🚓 Security teams</span><span>🛠 Maintenance staff</span><span>🚑 Medical team</span><span>⚠ Danger zones</span><span>✅ Safe assembly points</span>
+      </div>
+    </section>
+
+    <section id="warden" class="section-pad dashboard-section">
+      <p class="section-kicker">Warden Dashboard</p>
+      <h2>Hostel incident coordination.</h2>
+      <div class="dashboard-grid">
+        <article class="dashboard-card"><span>🏨</span><h3>Hostel incidents</h3><p>Filter reports for Men's Hostel Blocks A, B, C, D1, D2, E, and Girls' Hostel.</p></article>
+        <article class="dashboard-card"><span>☎️</span><h3>Student contact</h3><p>Call or message reporters, confirm headcounts, and send status updates.</p></article>
+        <article class="dashboard-card"><span>🚪</span><h3>Evacuation monitor</h3><p>Track hostel evacuations and guide students toward safe assembly points.</p></article>
+      </div>
+    </section>
+
+    <section id="security" class="section-pad dashboard-section">
+      <p class="section-kicker">Security Dashboard</p>
+      <h2>Campus-wide dispatch and zone control.</h2>
+      <div class="dashboard-grid">
+        <article class="dashboard-card"><span>🚓</span><h3>Dispatch teams</h3><p>Send security teams to incident pins with route and ETA recommendations.</p></article>
+        <article class="dashboard-card"><span>⛔</span><h3>Block unsafe zones</h3><p>Mark flooded roads, damaged buildings, or active threat areas as inaccessible.</p></article>
+        <article class="dashboard-card"><span>✅</span><h3>Secure areas</h3><p>Mark zones secured and measure response time from report to resolution.</p></article>
+      </div>
+    </section>
+
+    <section id="admin" class="section-pad dashboard-section">
+      <p class="section-kicker">Administration Dashboard</p>
+      <h2>Real-time oversight, analytics, escalation, and reporting.</h2>
+      <div class="dashboard-grid">
+        <article class="dashboard-card"><span>📊</span><h3>Analytics</h3><p>Monitor incident volume, repeated hotspots, response times, and resource load.</p></article>
+        <article class="dashboard-card"><span>📣</span><h3>Notifications</h3><p>Send campus-wide alerts like flood warnings, fire notices, and power restoration updates.</p></article>
+        <article class="dashboard-card"><span>📄</span><h3>Export reports</h3><p>Archive resolved incidents and export administrator-ready incident summaries.</p></article>
+      </div>
+    </section>
+
+    <section class="section-pad incidents">
+      <div class="section-heading"><p class="section-kicker">Incident Command Queue</p><h2>AI-ranked worklist for responders.</h2></div>
+      <div class="incident-list" id="incident-list">
+        <article class="incident-card"><div class="incident-icon">🔥</div><div><h3>Fire alarm near Men's Hostel Block D2</h3><p>📍 Men's Hostel Block D2 · 18 reports · ETA 02 min</p></div><span class="badge critical">Critical</span><span>Team Assigned</span><strong>Security + Warden</strong></article>
+        <article class="incident-card"><div class="incident-icon">💧</div><div><h3>Water entering E Block ground floor</h3><p>📍 Men's Hostel Block E · 11 reports · ETA 05 min</p></div><span class="badge high">High</span><span>Work In Progress</span><strong>Maintenance</strong></article>
+      </div>
+    </section>
+
+    <section class="section-pad ai-features" id="ai-features">
+      <div><p class="section-kicker">Gemini AI Layer</p><h2>Intelligence for faster decisions.</h2></div>
+      <div class="feature">✅ Automatically classify incidents</div>
+      <div class="feature">✅ Calculate priority score</div>
+      <div class="feature">✅ Predict incident severity</div>
+      <div class="feature">✅ Recommend nearest response team</div>
+      <div class="feature">✅ Suggest evacuation routes</div>
+      <div class="feature">✅ Summarize reports</div>
+      <div class="feature">✅ Detect duplicate reports</div>
+    </section>
+
+    <section class="section-pad workflow" id="workflow" aria-label="Incident workflow">
+      <div class="workflow-step"><span>01</span><p>Student Reports Incident</p></div>
+      <div class="workflow-step"><span>02</span><p>AI Classifies Severity</p></div>
+      <div class="workflow-step"><span>03</span><p>Security/Warden Notified</p></div>
+      <div class="workflow-step"><span>04</span><p>Team Assigned</p></div>
+      <div class="workflow-step"><span>05</span><p>Work In Progress</p></div>
+      <div class="workflow-step"><span>06</span><p>Resolved</p></div>
+      <div class="workflow-step"><span>07</span><p>Incident Archived</p></div>
+    </section>
+
+    <section class="section-pad notifications">
+      <h2>Owl-post campus alerts</h2>
+      <div class="ticker">🔔 🚨 Fire reported near Men's Hostel Block D2. &nbsp; ⚡ Power restored in Block E. &nbsp; 🏥 Medical team dispatched to Anna Auditorium. &nbsp; 🌧 Flood warning near Food Court.</div>
+    </section>
+  </main>
+  <script src="script.js" defer></script>
+</body>
+</html>
