@@ -10,6 +10,7 @@
   <header class="site-header">
     <a class="brand" href="#home" aria-label="Go to home">🪄 Marauder's Crisis Map</a>
     <nav class="nav-links" aria-label="Primary navigation">
+      <a href="#login">Login</a>
       <a href="#student">Student Portal</a>
       <a href="#warden">Warden</a>
       <a href="#security">Security</a>
@@ -43,6 +44,30 @@
           </div>
           <div class="alert-strip">🔥 Fire in D2 triggered Security, Hostel Warden, Electrical Team, and Administration notifications.</div>
         </aside>
+      </div>
+    </section>
+
+    <section id="login" class="section-pad login-section">
+      <div class="login-card">
+        <div>
+          <p class="section-kicker">Secure Portal Login</p>
+          <h2>Enter the command map with your campus role.</h2>
+          <p>Use any VIT Chennai email-style ID for this prototype. Your role unlocks the correct emergency workflow on this device.</p>
+        </div>
+        <form id="login-form" class="login-form">
+          <label for="login-email">Campus email or ID</label>
+          <input id="login-email" type="email" placeholder="student@vit.ac.in" required />
+          <label for="login-role">Role</label>
+          <select id="login-role">
+            <option>Student</option>
+            <option>Warden</option>
+            <option>Security Officer</option>
+            <option>Maintenance Staff</option>
+            <option>Administrator</option>
+          </select>
+          <button type="submit" class="submit-button">Login to command map</button>
+          <p id="login-status" class="feedback">Not logged in yet.</p>
+        </form>
       </div>
     </section>
 
@@ -91,11 +116,13 @@
           <textarea id="description" placeholder="Describe smoke, flooding depth, injuries, blocked routes, or visible hazards..."></textarea>
 
           <div class="upload-row">
-            <button type="button" id="upload-demo">Upload photos/videos</button>
-            <button type="button" id="gps-demo">Share live GPS</button>
+            <label class="file-picker" for="media-upload">Upload photos/videos<input id="media-upload" type="file" accept="image/*,video/*" multiple /></label>
+            <button type="button" id="gps-button">Share live GPS</button>
           </div>
-          <button type="button" id="report-demo" class="submit-button">Preview AI classification</button>
-          <p id="form-feedback" class="feedback">Ready to classify a new campus report.</p>
+          <div id="media-preview" class="media-preview" aria-live="polite"></div>
+          <p id="gps-output" class="gps-output">GPS not shared yet.</p>
+          <button type="button" id="submit-report" class="submit-button">Submit real incident report</button>
+          <p id="form-feedback" class="feedback">Login, add details, attach media, share GPS, then submit.</p>
         </div>
       </div>
       <aside class="ai-card">

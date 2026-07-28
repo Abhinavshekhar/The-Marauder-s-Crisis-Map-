@@ -35,6 +35,17 @@ const formFeedback = document.querySelector('#form-feedback');
 const map = document.querySelector('#campus-map');
 const mapDetail = document.querySelector('#map-detail');
 const routeLine = document.querySelector('#route-line');
+const loginForm = document.querySelector('#login-form');
+const loginStatus = document.querySelector('#login-status');
+const mediaUpload = document.querySelector('#media-upload');
+const mediaPreview = document.querySelector('#media-preview');
+const gpsButton = document.querySelector('#gps-button');
+const gpsOutput = document.querySelector('#gps-output');
+const submitReport = document.querySelector('#submit-report');
+const description = document.querySelector('#description');
+let currentUser = JSON.parse(localStorage.getItem('marauderUser') || 'null');
+let selectedFiles = [];
+let currentGps = null;
 
 category.innerHTML = '';
 categories.forEach(([emoji, name]) => category.add(new Option(`${emoji} ${name}`, name)));
@@ -49,6 +60,33 @@ locationSelect.value = "Men's Hostel Block D2";
 
 function priorityClass(value) {
   return value.toLowerCase();
+}
+
+function categoryIcon(name) {
+  const match = categories.find(([, label]) => label === name);
+  return match ? match[0] : '📍';
+}
+
+function syncLoginStatus() {
+  if (!currentUser) {
+    loginStatus.textContent = 'Not logged in yet.';
+    return;
+  }
+  loginStatus.textContent = `Logged in as ${currentUser.email} · ${currentUser.role}`;
+}
+
+function mapPointFromLocation(locationName) {
+  const knownPoints = {
+    'Anna Auditorium': [59, 34],
+    "Men's Hostel Block D2": [25, 68],
+    "Men's Hostel Block E": [42, 73],
+    "Men's Hostel Block D1": [31, 64],
+    'Food Court': [68, 63],
+    'Main Gate': [78, 77],
+    'Central Library': [63, 24],
+    'Sports Complex': [73, 66],
+  };
+  return knownPoints[locationName] || [48 + Math.random() * 12, 42 + Math.random() * 18];
 }
 
 function updateAiPreview() {
@@ -74,6 +112,8 @@ function showIncident(incident) {
     <p><strong>Status:</strong> ${incident.status}</p>
     <p><strong>Assigned:</strong> ${incident.owner} · ETA ${incident.eta}</p>
     <p><strong>AI route:</strong> ${incident.route}</p>
+    ${incident.gps ? `<p><strong>GPS:</strong> ${incident.gps.latitude.toFixed(5)}, ${incident.gps.longitude.toFixed(5)}</p>` : ''}
+    ${incident.media?.length ? `<p><strong>Media:</strong> ${incident.media.map((file) => file.name).join(', ')}</p>` : ''}
   `;
   routeLine.textContent = `Safe passage: ${incident.route}`;
   routeLine.classList.add('visible');
@@ -115,7 +155,7 @@ function renderIncidentList() {
   document.querySelector('#incident-list').innerHTML = incidents.map((incident) => `
     <article class="incident-card">
       <div class="incident-icon">${incident.icon}</div>
-      <div><h3>${incident.title}</h3><p>📍 ${incident.location} · ${incident.reports} reports · ETA ${incident.eta}</p></div>
+      <div><h3>${incident.title}</h3><p>📍 ${incident.location} · ${incident.reports} reports · ETA ${incident.eta}${incident.gps ? ` · GPS ${incident.gps.latitude.toFixed(4)}, ${incident.gps.longitude.toFixed(4)}` : ''}${incident.media?.length ? ` · ${incident.media.length} media file(s)` : ''}</p></div>
       <span class="badge ${priorityClass(incident.priority)}">${incident.priority}</span>
       <span>${incident.status}</span>
       <strong>${incident.owner}</strong>
@@ -124,12 +164,83 @@ function renderIncidentList() {
 }
 
 [category, locationSelect, reports].forEach((element) => element.addEventListener('input', updateAiPreview));
-document.querySelector('#report-demo').addEventListener('click', () => {
-  const preview = updateAiPreview();
-  formFeedback.textContent = `Gemini preview: ${category.value} at ${locationSelect.value} is ${preview.level} priority with score ${preview.aiScore}/100.`;
+loginForm.addEventListener('submit', (event) => {
+  event.preventDefault();
+  currentUser = {
+    email: document.querySelector('#login-email').value.trim(),
+    role: document.querySelector('#login-role').value,
+    loginAt: new Date().toISOString(),
+  };
+  localStorage.setItem('marauderUser', JSON.stringify(currentUser));
+  syncLoginStatus();
+  formFeedback.textContent = `${currentUser.role} login confirmed. You can now submit incident reports from this browser.`;
 });
-document.querySelector('#upload-demo').addEventListener('click', () => { formFeedback.textContent = 'Demo upload attached: transformer-rain-d2.jpg'; });
-document.querySelector('#gps-demo').addEventListener('click', () => { formFeedback.textContent = 'Demo GPS shared: VIT Chennai campus coordinates locked to selected location.'; });
+mediaUpload.addEventListener('change', () => {
+  selectedFiles = Array.from(mediaUpload.files || []);
+  if (!selectedFiles.length) {
+    mediaPreview.innerHTML = '';
+    formFeedback.textContent = 'No media selected.';
+    return;
+  }
+  mediaPreview.innerHTML = selectedFiles.map((file) => {
+    const url = URL.createObjectURL(file);
+    const isVideo = file.type.startsWith('video/');
+    const preview = isVideo ? `<video src="${url}" controls></video>` : `<img src="${url}" alt="${file.name}" />`;
+    return `<figure>${preview}<figcaption>${file.name}</figcaption></figure>`;
+  }).join('');
+  formFeedback.textContent = `${selectedFiles.length} media file(s) attached from your device.`;
+});
+gpsButton.addEventListener('click', () => {
+  if (!navigator.geolocation) {
+    gpsOutput.textContent = 'GPS is not supported by this browser.';
+    return;
+  }
+  gpsOutput.textContent = 'Requesting live GPS permission...';
+  navigator.geolocation.getCurrentPosition((position) => {
+    currentGps = {
+      latitude: position.coords.latitude,
+      longitude: position.coords.longitude,
+      accuracy: position.coords.accuracy,
+      capturedAt: new Date().toISOString(),
+    };
+    gpsOutput.textContent = `GPS captured: ${currentGps.latitude.toFixed(6)}, ${currentGps.longitude.toFixed(6)} · accuracy ${Math.round(currentGps.accuracy)}m`;
+  }, (error) => {
+    gpsOutput.textContent = `GPS permission failed: ${error.message}`;
+  }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
+});
+submitReport.addEventListener('click', () => {
+  if (!currentUser) {
+    formFeedback.textContent = 'Please login before submitting an incident report.';
+    document.querySelector('#login').scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+  const preview = updateAiPreview();
+  const [x, y] = mapPointFromLocation(locationSelect.value);
+  const newIncident = {
+    id: `VIT-${Date.now().toString().slice(-5)}`,
+    icon: categoryIcon(category.value),
+    title: `${category.value} reported at ${locationSelect.value}`,
+    location: locationSelect.value,
+    priority: preview.level,
+    reports: Number(reports.value),
+    status: 'New Report Submitted',
+    owner: currentUser.role === 'Student' ? 'Awaiting Warden/Security Assignment' : currentUser.role,
+    eta: 'Pending',
+    route: 'AI recommends using marked safe corridors and avoiding blocked danger zones until responders confirm access.',
+    media: selectedFiles.map((file) => ({ name: file.name, type: file.type, size: file.size })),
+    gps: currentGps,
+    reporter: currentUser.email,
+    description: description.value.trim(),
+    x,
+    y,
+  };
+  incidents.unshift(newIncident);
+  renderMap();
+  renderIncidentList();
+  showIncident(newIncident);
+  formFeedback.textContent = `${newIncident.id} submitted with ${selectedFiles.length} media file(s)${currentGps ? ' and live GPS' : ''}.`;
+  document.querySelector('#map').scrollIntoView({ behavior: 'smooth' });
+});
 document.querySelectorAll('.map-controls button[data-filter]').forEach((button) => {
   button.addEventListener('click', () => {
     document.querySelectorAll('.map-controls button[data-filter]').forEach((control) => control.classList.remove('active'));
@@ -140,6 +251,7 @@ document.querySelectorAll('.map-controls button[data-filter]').forEach((button) 
 });
 document.querySelector('#safe-route-button').addEventListener('click', () => showIncident(incidents[0]));
 
+syncLoginStatus();
 updateAiPreview();
 renderMap();
 renderIncidentList();
